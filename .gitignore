@@ -1,0 +1,10 @@
+# Python Sanal Ortam (Virtual Environment)
+env/
+venv/
+
+# Python Ön Bellek Dosyaları
+__pycache__/
+
+# Yapay Zeka Model ve Ağırlık Dosyaları
+*.pb
+*.pbtxt
