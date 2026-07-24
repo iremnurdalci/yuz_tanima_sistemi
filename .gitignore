@@ -8,3 +8,7 @@ __pycache__/
 # Yapay Zeka Model ve Ağırlık Dosyaları
 *.pb
 *.pbtxt
+
+# Video Kayıtları
+*.mp4
+*.avi

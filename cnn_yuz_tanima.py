@@ -10,6 +10,13 @@ print("bilgi! model başariyla yüklendi")
 cap= cv2.VideoCapture(0)
 prev_time= 0
 
+# VİDEO KAYDI AYARLARI
+frame_width= int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))# kameranın çzöünürlüğünü aldığımız kısım
+frame_height= int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+fourcc = cv2.VideoWriter_fourcc(*'mp4v')# video formatını mp4 olarak aldığımız kısım
+out = cv2.VideoWriter('operasyon_kaydi.mp4',fourcc,30.0, (frame_width,frame_height))# dosya adı, format,fps, boyut
+
+
 while True:
   ret, frame= cap.read()
   if not ret:
@@ -45,11 +52,14 @@ while True:
   prev_time= current_time
   cv2.putText( frame, f"FPS: {int(fps)}",(10,30),cv2.FONT_HERSHEY_SIMPLEX,0.7,(255,0,0),2) # 10,30 piksellerine bunu yazdırdık
 
+
+  out.write(frame)# çıktıyı videoya aldığı kısım
   cv2.imshow(" cnn yuz tespiti",frame)
   if cv2.waitKey(1) & 0xFF ==ord('q'):
     break
 
 cap.release()
+out.release()# kaydı kapatma kısmı
 cv2.destroyAllWindows()
 for i in range(5):
     cv2.waitKey(1) 
