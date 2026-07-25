@@ -23,6 +23,8 @@ while True:
    print(" hata kameradan görüntü alınamıyor")
    break
 
+  hedef_kilitlendi = False # kameradan her yeni kare geldiğinde hedef yok diye varsayıyoruz
+
   
   (height,width)= frame.shape[:2]# kameradan görüntünün boyutlarını alır
   blob = cv2.dnn.blobFromImage(frame,1.0,(300,300),(104.0, 177.0, 123.0), swapRB=False, crop=False)# resmi parçaladık
@@ -34,6 +36,8 @@ while True:
     if confidence> 0.5:# eminlik skoru ½ 50 ise bu yüzdür
       box = detections[0,0,i,3:7]*np.array([width,height,width,height])#3-7 indisler arası yüzün kordinatları tutulur
       (startX,startY,endX,endY)=box.astype("int")
+
+      hedef_kilitlendi= True # yüz bulduğuna emin olduğunda hedef kilitlenecek
 
       cv2.rectangle(frame,(startX,startY),(endX,endY),(0,255,0),2)# kare çizdirme
     
@@ -53,7 +57,9 @@ while True:
   cv2.putText( frame, f"FPS: {int(fps)}",(10,30),cv2.FONT_HERSHEY_SIMPLEX,0.7,(255,0,0),2) # 10,30 piksellerine bunu yazdırdık
 
 
-  out.write(frame)# çıktıyı videoya aldığı kısım
+  if hedef_kilitlendi:
+    out.write(frame)
+ 
   cv2.imshow(" cnn yuz tespiti",frame)
   if cv2.waitKey(1) & 0xFF ==ord('q'):
     break
