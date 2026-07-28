@@ -16,12 +16,22 @@ frame_height= int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 fourcc = cv2.VideoWriter_fourcc(*'mp4v')# video formatını mp4 olarak aldığımız kısım
 out = cv2.VideoWriter('operasyon_kaydi.mp4',fourcc,30.0, (frame_width,frame_height))# dosya adı, format,fps, boyut
 
+#KALMAN FİLRESİ AYARLARI
+kalman= cv2.KalmanFilter(4,2)# 4= dinamik parametre sayısı.2= ölçüm parametresi
+kalman.measurementMatrix= np.array([[1,0,0,0],[0,1,0,0]],np.float32)# kameranın gördüğü değerleri sisteme aktarma kısmı (konum olanlar 1)
+kalman.transitionMatrix = np.array([[1,0,1,0],[0,1,0,1],[0,0,1,0],[0,0,0,1]],np.float32)# geçiş matrisi= hedef bir sonraki adımda nerde olacak
+kalman.processNoiseCov= np.array([[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],np.float32)*0.01# sistemin yanılma payı 
+
 
 while True:
   ret, frame= cap.read()
   if not ret:
    print(" hata kameradan görüntü alınamıyor")
    break
+      # kalman filtresi tahmin kısmı
+  tahmin = kalman.predict()
+  tahmin_x = int(tahmin[0][0]) # hedefin tahmini x kordinatı
+  tahmin_y = int(tahmin[1][0]) # hedefin tahmini y kordinatı
 
   hedef_kilitlendi = False # kameradan her yeni kare geldiğinde hedef yok diye varsayıyoruz
 
@@ -47,9 +57,14 @@ while True:
       # KORDİNAT HESAPLAMASI KISMI
       centerX= (startX + endX)//2 # dikdörtgenin ortasına kilitlenme noktası koyduk
       centerY= (startY + endY)//2
+
+      olcum = np.array([[np.float32(centerX)],[np.float32(centerY)]])
+      kalman.correct(olcum)# yüz bulununca  gerçek konumunu kalmana verip günceller
+
       cv2.circle( frame,(centerX,centerY),4,(0,0,255),-1)
       print(f" \r HEDEF KİLİTLENDİ! X: {centerX} Y: { centerY}"  ,end="",flush=True)# \r ve end komutu ile aşağı satıra geçmeyi durdurduk flush=true kısmı da veriyi hafızada bekletmeden termianel yazar
 
+  cv2.circle( frame, (tahmin_x,tahmin_y),5,(0,0,200),-1)# yüz kaybolduktan sonra nereye gittiğini tahmin eden nokta
   # FPS HESAPLAMA KISMI
   current_time= time.time()# karenin işlenmesi bittiğindeki saniyeyi alır
   fps= 1/ ( current_time- prev_time)# fps hesaplama ( saniyede kaç kare işliyor)
